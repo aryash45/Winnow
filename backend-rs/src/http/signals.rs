@@ -45,11 +45,14 @@ async fn create_signal(
         return Err((StatusCode::BAD_REQUEST, Json(ErrorResponse { error })));
     }
     let signal = request.into_signal();
-    state
-        .signals
-        .write()
-        .await
-        .insert(signal.id, signal.clone());
+    state.save_signal(&signal).await.map_err(|_| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse {
+                error: "signal persistence failed",
+            }),
+        )
+    })?;
 
     Ok((StatusCode::CREATED, Json(signal)))
 }
@@ -76,11 +79,9 @@ async fn classify_signal(
     Path(id): Path<Uuid>,
 ) -> Result<Json<ClassificationResult>, StatusCode> {
     let signal = state
-        .signals
-        .read()
+        .load_signal(id)
         .await
-        .get(&id)
-        .cloned()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
         .ok_or(StatusCode::NOT_FOUND)?;
 
     Ok(Json(classify(&(&signal).into())))
@@ -91,11 +92,9 @@ async fn get_signal(
     Path(id): Path<Uuid>,
 ) -> Result<Json<Signal>, StatusCode> {
     state
-        .signals
-        .read()
+        .load_signal(id)
         .await
-        .get(&id)
-        .cloned()
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
         .map(Json)
         .ok_or(StatusCode::NOT_FOUND)
 }

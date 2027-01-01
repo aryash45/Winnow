@@ -1,5 +1,7 @@
 use std::{env, net::IpAddr, str::FromStr};
 
+use uuid::Uuid;
+
 use crate::error::ConfigError;
 
 #[derive(Debug, Clone)]
@@ -7,6 +9,8 @@ pub struct AppConfig {
     pub host: IpAddr,
     pub port: u16,
     pub api_token: String,
+    pub database_url: String,
+    pub organization_id: Uuid,
 }
 
 impl AppConfig {
@@ -24,11 +28,21 @@ impl AppConfig {
             .ok()
             .filter(|token| !token.trim().is_empty())
             .ok_or(ConfigError::MissingApiToken)?;
+        let database_url = env::var("DATABASE_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty())
+            .ok_or(ConfigError::MissingDatabaseUrl)?;
+        let organization_id = env::var("BRANDMELD_ORGANIZATION_ID")
+            .map_err(|_| ConfigError::MissingOrganizationId)?
+            .parse()
+            .map_err(|source| ConfigError::InvalidOrganizationId { source })?;
 
         Ok(Self {
             host,
             port,
             api_token,
+            database_url,
+            organization_id,
         })
     }
 }

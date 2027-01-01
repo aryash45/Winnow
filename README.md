@@ -56,11 +56,13 @@ Signal endpoints require `Authorization: Bearer <BRANDMELD_API_TOKEN>`:
 
 ## Run locally
 
-Requirements: Rust stable toolchain.
+Requirements: Rust stable toolchain and a running PostgreSQL instance.
 
 ```powershell
 cd backend-rs
+$env:DATABASE_URL = "postgres://winnow:winnow@127.0.0.1:5432/winnow"
 $env:BRANDMELD_API_TOKEN = "local-dev-token"
+$env:BRANDMELD_ORGANIZATION_ID = "00000000-0000-0000-0000-000000000001"
 cargo run
 ```
 

@@ -2,6 +2,7 @@ mod config;
 mod domain;
 mod error;
 mod http;
+mod persistence;
 mod state;
 
 use std::net::SocketAddr;
@@ -19,7 +20,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
 
     let config = AppConfig::from_env()?;
-    let state = AppState::new(config.api_token);
+    let state = AppState::from_config(&config).await?;
     let app = Router::new()
         .merge(health_routes())
         .merge(protected_signal_routes(state))

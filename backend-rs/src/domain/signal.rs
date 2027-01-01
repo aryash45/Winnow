@@ -8,6 +8,23 @@ pub enum SignalSource {
     GithubRelease,
 }
 
+impl SignalSource {
+    pub fn as_db_value(&self) -> &'static str {
+        match self {
+            Self::Manual => "manual",
+            Self::GithubRelease => "github_release",
+        }
+    }
+
+    pub fn from_db_value(value: &str) -> Option<Self> {
+        match value {
+            "manual" => Some(Self::Manual),
+            "github_release" => Some(Self::GithubRelease),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum SignalKind {
@@ -18,6 +35,33 @@ pub enum SignalKind {
     SecurityUpdate,
     Deprecation,
     PerformanceChange,
+}
+
+impl SignalKind {
+    pub fn as_db_value(&self) -> &'static str {
+        match self {
+            Self::NewRelease => "new_release",
+            Self::FeatureUpdate => "feature_update",
+            Self::BreakingChange => "breaking_change",
+            Self::BugFix => "bug_fix",
+            Self::SecurityUpdate => "security_update",
+            Self::Deprecation => "deprecation",
+            Self::PerformanceChange => "performance_change",
+        }
+    }
+
+    pub fn from_db_value(value: &str) -> Option<Self> {
+        match value {
+            "new_release" => Some(Self::NewRelease),
+            "feature_update" => Some(Self::FeatureUpdate),
+            "breaking_change" => Some(Self::BreakingChange),
+            "bug_fix" => Some(Self::BugFix),
+            "security_update" => Some(Self::SecurityUpdate),
+            "deprecation" => Some(Self::Deprecation),
+            "performance_change" => Some(Self::PerformanceChange),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
