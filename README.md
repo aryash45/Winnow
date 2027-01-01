@@ -1,6 +1,6 @@
-# BrandMeld — Release-to-Revenue Intelligence
+# Winnow — Customer Acquisition Intelligence
 
-BrandMeld turns meaningful product releases into evidence-backed, human-approved customer actions.
+Winnow helps technical founders discover, qualify, and act on genuine customer opportunities with evidence-backed, human-approved workflows.
 
 ```text
 Release signal → Classification → Customer impact → Recommendation → Approval → Action → Outcome
@@ -19,7 +19,7 @@ The active implementation is a Rust API foundation for technical B2B SaaS, API, 
 ## Repository layout
 
 ```text
-BrandMeld-CloudRunHackathon/
+Winnow/
 ├── backend-rs/
 │   ├── Cargo.toml
 │   └── src/
@@ -89,4 +89,4 @@ The Rust service supports Cloud Run’s `PORT` variable and binds to `0.0.0.0`. 
 
 ## Product direction
 
-BrandMeld is not a generic social-posting tool. Its first wedge is helping technical B2B software teams understand which shipped changes matter, who they affect, and what approved customer or adoption action should follow.
+Winnow is not a generic social-posting tool. Its first wedge is helping technical B2B software teams discover genuine customer problems, qualify opportunities with evidence, and execute approved acquisition actions.
