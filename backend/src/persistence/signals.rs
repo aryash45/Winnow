@@ -30,6 +30,9 @@ impl SignalRepository {
     }
 
     pub async fn create(&self, signal: &Signal) -> Result<(), sqlx::Error> {
+        let mut transaction = self.pool.begin().await?;
+        set_tenant_context(&mut transaction, self.organization_id).await?;
+
         sqlx::query(
             "INSERT INTO signals
                 (id, organization_id, source, kind, title, body, repository, version, created_at)
@@ -44,24 +47,39 @@ impl SignalRepository {
         .bind(&signal.repository)
         .bind(&signal.version)
         .bind(signal.created_at_epoch_seconds as f64)
-        .execute(&self.pool)
+        .execute(&mut *transaction)
         .await?;
+        transaction.commit().await?;
         Ok(())
     }
 
     pub async fn get(&self, id: Uuid) -> Result<Option<Signal>, sqlx::Error> {
+        let mut transaction = self.pool.begin().await?;
+        set_tenant_context(&mut transaction, self.organization_id).await?;
+
         let row = sqlx::query_as::<_, SignalRow>(
             "SELECT id, source, kind, title, body, repository, version,
                     EXTRACT(EPOCH FROM created_at)::BIGINT AS created_at_epoch_seconds
              FROM signals
-             WHERE id = $1 AND organization_id = $2",
+             WHERE id = $1",
         )
         .bind(id)
-        .bind(self.organization_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *transaction)
         .await?;
+        transaction.commit().await?;
         Ok(row.and_then(SignalRow::into_signal))
     }
+}
+
+async fn set_tenant_context(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    organization_id: Uuid,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("SELECT set_config('app.organization_id', $1, true)")
+        .bind(organization_id.to_string())
+        .execute(&mut **transaction)
+        .await?;
+    Ok(())
 }
 
 impl SignalRow {

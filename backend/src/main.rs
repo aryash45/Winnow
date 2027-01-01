@@ -1,17 +1,11 @@
-mod config;
-mod domain;
-mod error;
-mod http;
-mod persistence;
-mod state;
-
 use std::net::SocketAddr;
 
 use axum::Router;
-use config::AppConfig;
-use http::health::health_routes;
-use http::signals::protected_signal_routes;
-use state::AppState;
+use brandmeld_api::{
+    config::AppConfig,
+    http::{health::health_routes, signals::protected_signal_routes},
+    state::AppState,
+};
 use tokio::net::TcpListener;
 use tower_http::trace::TraceLayer;
 

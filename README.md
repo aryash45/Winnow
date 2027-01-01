@@ -20,7 +20,7 @@ The active implementation is a Rust API foundation for technical B2B SaaS, API, 
 
 ```text
 Winnow/
-├── backend-rs/
+├── backend/
 │   ├── Cargo.toml
 │   └── src/
 │       ├── config.rs
@@ -59,7 +59,7 @@ Signal endpoints require `Authorization: Bearer <BRANDMELD_API_TOKEN>`:
 Requirements: Rust stable toolchain and a running PostgreSQL instance.
 
 ```powershell
-cd backend-rs
+cd backend
 $env:DATABASE_URL = "postgres://winnow:winnow@127.0.0.1:5432/winnow"
 $env:BRANDMELD_API_TOKEN = "local-dev-token"
 $env:BRANDMELD_ORGANIZATION_ID = "00000000-0000-0000-0000-000000000001"
@@ -80,7 +80,7 @@ Invoke-RestMethod -Method Post `
 ## Tests
 
 ```powershell
-cd backend-rs
+cd backend
 cargo fmt --check
 cargo test
 ```
